@@ -9,10 +9,10 @@
         </PackageReference>
         <!-- CP1252 / Shift-JIS decoders for the disc internal name: provided in-box on every
          supported target framework (Dolphin: Volume::DecodeString). -->
-        <PackageReference Include="Serilog" Version="4.4.0" />
+        <PackageReference Include="Serilog" Version="4.4.1" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
         <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.342">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.344">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </PackageReference>

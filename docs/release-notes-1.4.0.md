@@ -12,10 +12,11 @@ RVZSharp 1.4.0 is a **distribution release**. The public API stays compatible wi
   `macos-15` Apple Silicon runner. Intel Macs can still install the `RVZSharp.Cli` .NET
   tool package (or build from source), but there is no Intel macOS archive.
 - **NuGet packages live only on nuget.org** — GitHub Releases no longer attach `.nupkg`
-  files. Each release contains the CLI archives, `SHA256SUMS.txt` and the
-  `rvzsharp_v<version>_winget.zip` manifest bundle. The `RVZSharp` and `RVZSharp.Cli`
-  packages are published exclusively to nuget.org. The redundant `.nupkg` assets were
-  also removed from the existing 1.3.1 GitHub Release.
+  files. Each release contains the CLI archives and `SHA256SUMS.txt`. The `RVZSharp` and
+  `RVZSharp.Cli` packages are published exclusively to nuget.org, and the WinGet manifests
+  are submitted directly to `microsoft/winget-pkgs` instead of being bundled with the
+  release. The redundant `.nupkg` assets were also removed from the existing 1.3.1 GitHub
+  Release.
 - **Stable Apple Silicon CI** — macOS CI and release jobs are pinned to `macos-15`
   (arm64). `macos-latest` moved to the macOS 26 arm64 image, which had runner-capacity
   problems that cancelled jobs before they started.

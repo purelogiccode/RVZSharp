@@ -13,15 +13,15 @@ name: Release
 #        clients expect)
 #     2. pack the RVZSharp library and RVZSharp.Cli .NET tool NuGet packages
 #        (embedded PDBs, so no symbols package)
-#     3. create the GitHub Release with the archives, SHA256SUMS.txt and the generated
-#        WinGet manifest bundle; the NuGet packages are published only to nuget.org and
-#        are never attached to the release. The release notes come from
-#        docs/release-notes-<version>.md when present
+#     3. create the GitHub Release with the archives and SHA256SUMS.txt; the NuGet
+#        packages are published only to nuget.org and are never attached to the release,
+#        and the WinGet manifest bundle is not attached either. The release notes come
+#        from docs/release-notes-<version>.md when present
 #     4. push both packages to nuget.org for stable versions (needs the NUGET_API_KEY
 #        repository secret from nuget.org -> API Keys)
 #     5. submit the WinGet manifests to microsoft/winget-pkgs for stable versions
-#        (needs the WINGET_TOKEN repository secret; manifests are still attached to
-#        the release without it)
+#        (needs the WINGET_TOKEN repository secret; the job is skipped without it, and
+#        no manifest bundle is uploaded to the release)
 #
 #   Run it manually (workflow_dispatch) for a dry run: everything above runs except
 #   the GitHub Release creation, the nuget.org push and the WinGet submission, and the
@@ -252,7 +252,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
     env:
       VERSION: ${{ needs.version.outputs.version }}
       RELEASE_TAG: ${{ needs.version.outputs.tag }}
@@ -275,13 +275,6 @@ jobs:
           -ReleaseTag $env:RELEASE_TAG
           -InputDirectory artifacts/winget
           -OutputDirectory artifacts/winget-manifests
-      - name: Attach manifests to release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          Compress-Archive -Path artifacts/winget-manifests/* -DestinationPath "artifacts/rvzsharp_v$($env:VERSION)_winget.zip" -Force
-          gh release upload $env:RELEASE_TAG "artifacts/rvzsharp_v$($env:VERSION)_winget.zip" --clobber
       - name: Download WinGetCreate
         shell: pwsh
         run: >
@@ -294,7 +287,7 @@ jobs:
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:WINGET_TOKEN)) {
-            Write-Warning 'WINGET_TOKEN is not set; manifests were attached to the release for manual submission.'
+            Write-Warning 'WINGET_TOKEN is not set; skipping the WinGet submission.'
             exit 0
           }
           ./wingetcreate.exe submit --prtitle "Update PureLogicCode.RVZSharp to $env:VERSION" --token $env:WINGET_TOKEN --no-open artifacts/winget-manifests

@@ -398,7 +398,7 @@ both directions), and the NuGet package ships without the empty symbols package
 (`osx-arm64` `.dmg`); the Intel macOS bundle is discontinued, and Intel Macs can use the
 `RVZSharp.Cli` .NET tool package. GitHub Releases no longer attach `.nupkg` files — the
 NuGet packages are published exclusively to nuget.org, and releases contain only the CLI
-archives, `SHA256SUMS.txt` and the WinGet manifest bundle. macOS CI and release jobs are
+archives and `SHA256SUMS.txt`; WinGet manifests are submitted directly, not attached. macOS CI and release jobs are
 pinned to the `macos-15` arm64 runner to avoid `macos-latest` capacity cancellations. The
 release includes the 1.3.1 fixes: streamed writer batches (32-bit OOM), in-place Wii sector
 decryption and no `ILLink.Tasks` package dependency. The public API stays compatible with

@@ -115,20 +115,20 @@ Releases are built by `.github/workflows/release.yml`. Push a tag `v<version>`
    API-compat validation and the embedded SBOM, plus
    `RVZSharp.Cli.<version>.nupkg`, the multi-target .NET tool package (embedded PDBs,
    so no symbols package).
-3. **GitHub Release** — created with the five archives, `SHA256SUMS.txt` and
-   `rvzsharp_v<version>_winget.zip` containing the generated WinGet manifests. The NuGet
-   packages are published only to nuget.org and are **not** attached to the GitHub
-   Release. The notes come from `docs/release-notes-<version>.md` when that file exists
+3. **GitHub Release** — created with the five archives and `SHA256SUMS.txt`. Neither the
+   NuGet packages nor the WinGet manifest bundle are attached: packages live on nuget.org
+   and WinGet manifests are submitted directly to `microsoft/winget-pkgs`. The notes come
+   from `docs/release-notes-<version>.md` when that file exists
    (`release-notes-1.0.0.md` shows the format); otherwise a fallback body is used. Tags
    containing `-` are marked as pre-releases.
 4. **nuget.org** — stable versions of both packages are pushed automatically when the
    `NUGET_API_KEY` repository secret is set (nuget.org → API Keys → repository secret);
-   without it the workflow logs a warning and the GitHub Release remains the only
-   published artifact.
+   without it the workflow logs a warning and the packages are not published anywhere
+   (they are not attached to the GitHub Release).
 5. **WinGet** — a Windows job generates the manifests from the `win-x64`/`win-arm64`
-   zips and attaches the bundle to the release. When the `WINGET_TOKEN` secret is set,
-   `wingetcreate submit` opens a pull request against `microsoft/winget-pkgs`; without
-   it the manifests stay attached for manual submission.
+   zips. When the `WINGET_TOKEN` secret is set, `wingetcreate submit` opens a pull
+   request against `microsoft/winget-pkgs`; without the token nothing is submitted. The
+   manifest bundle is never attached to the GitHub Release.
 
 Run the workflow manually (`workflow_dispatch` with a `version` input) for a dry
 run: everything builds and uploads as run artifacts for inspection, but no GitHub
@@ -204,16 +204,17 @@ Generate and inspect the manifests locally with the release zips:
 winget validate --manifest artifacts/winget-manifests
 ```
 
-To submit manually, download the `rvzsharp_v<version>_winget.zip` asset from the GitHub
-release, unzip it and run:
+To submit manually, download the two Windows release zips, generate the manifests
+locally with the script above, then run:
 
 ```powershell
 wingetcreate submit --prtitle "Update PureLogicCode.RVZSharp to 1.4.0" `
     --token <WINGET_TOKEN> --no-open artifacts/winget-manifests
 ```
 
-The release workflow does this automatically when the `WINGET_TOKEN` repository secret is
-configured. The token needs the `public_repo` scope so WinGetCreate can fork
+The release workflow submits directly to `microsoft/winget-pkgs` when the `WINGET_TOKEN`
+repository secret is configured and never attaches the manifest bundle to the GitHub
+Release. The token needs the `public_repo` scope so WinGetCreate can fork
 `microsoft/winget-pkgs` and open the version pull request.
 
 ## Versioning policy

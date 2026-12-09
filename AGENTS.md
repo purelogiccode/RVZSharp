@@ -161,14 +161,15 @@ live in `RVZSharp.Cli` and use Serilog exclusively:
    smoke tests, packages Windows bundles as `.zip`, Linux as `.tar.gz` and Apple Silicon
    macOS as `.dmg` (there is no Intel macOS bundle), packs both NuGet packages
    (`RVZSharp` and the `RVZSharp.Cli` .NET tool), creates the GitHub Release with
-   checksums and the WinGet manifest bundle, pushes stable versions to nuget.org when
-   `NUGET_API_KEY` is configured, and submits the WinGet manifest when `WINGET_TOKEN`
-   is configured.
-4. **GitHub Releases must never attach `.nupkg` files.** NuGet packages are distributed
-   exclusively through nuget.org. A GitHub Release contains only the CLI archives,
-   `SHA256SUMS.txt` and `rvzsharp_v<version>_winget.zip`; do not add `.nupkg` to the
-   `softprops/action-gh-release` file list or download the package artifact into the
-   release job.
+   checksums, pushes stable versions to nuget.org when `NUGET_API_KEY` is configured,
+   and submits the WinGet manifests directly to `microsoft/winget-pkgs` when
+   `WINGET_TOKEN` is configured.
+4. **GitHub Releases must never attach `.nupkg` files or the WinGet manifest bundle.**
+   NuGet packages are distributed exclusively through nuget.org, and WinGet manifests
+   are submitted directly (or generated locally for manual submission). A GitHub Release
+   contains only the CLI archives and `SHA256SUMS.txt`; do not add `.nupkg` or
+   `rvzsharp_v<version>_winget.zip` to the `softprops/action-gh-release` file list, and
+   do not upload them with `gh release upload` from the WinGet job.
 5. Dry-run with `workflow_dispatch` and a version input; no release is created.
 
 ## Linux VM validation

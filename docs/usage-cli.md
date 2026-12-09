@@ -24,7 +24,7 @@ Help works per command (`rvzsharp convert -h` prints the command's usage and exi
 Install the CLI as a .NET tool:
 
 ```bash
-dotnet tool install -g RVZSharp.Cli --version 1.3.0
+dotnet tool install -g RVZSharp.Cli --version 1.3.1
 rvzsharp --help
 ```
 
@@ -348,8 +348,8 @@ command runs. When a newer version exists and the console is interactive, the co
 finishes with a notice and a prompt to open the release page:
 
 ```
-A new version of RVZSharp.Cli is available: v1.3.0 (you have 1.2.0).
-Release page: https://github.com/purelogiccode/RVZSharp/releases/tag/v1.3.0
+A new version of RVZSharp.Cli is available: v1.3.1 (you have 1.3.0).
+Release page: https://github.com/purelogiccode/RVZSharp/releases/tag/v1.3.1
 Open the release page in your browser? [y/N]
 ```
 

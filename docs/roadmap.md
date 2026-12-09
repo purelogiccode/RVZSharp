@@ -21,6 +21,7 @@
 | 15 — Audit follow-up | second commit-by-commit audit: zero-group decode of all-zero partition chunks, extract path-traversal guards (`-s`/image names cannot escape `-o`), FST validation hardening, `decode -h`, help-run telemetry/update-prompt skips, stdin-spool cancellation in every command, release/wiki workflow fixes — each pinned by a regression test | ✅ done |
 | 16 — Security & release 1.2.0 | hostile-input bounds across WIA/TGC/GCZ/NFS/FST, stream/table overflow checks, unsigned TGC extraction sizes, Dolphin-compatible CLI convert defaults, warning-to-bug-report pipeline, CodeQL/dependency-review/cross-platform CI, DocFX API under `/api/`, six framework-dependent 1.2.0 bundles and NuGet package | ✅ done (1.2.0) |
 | 17 — Distribution & bug fixes | multi-target `net8.0`–`net11.0`, separate `RVZSharp.Cli` .NET tool package, WinGet manifests/submission, literal quoted path arguments | ✅ done (1.3.0) |
+| 18 — Memory & packaging patch | streamed writer batches (32-bit OOM), in-place Wii sector decryption, no `ILLink.Tasks` package dependency, dependency refresh | ✅ done (1.3.1) |
 
 ## Supported
 

@@ -560,9 +560,7 @@ public class RvzWriterTests
         iso[0x1F] = 0x3D;
 
         using var ms = new MemoryStream();
-        var lengthAtLastRead = -1L;
-        using var blob = new ObservingBlobReader(
-            PlainBlob.Open(new MemoryStream(iso)), () => lengthAtLastRead = ms.Length);
+        using var blob = new ObservingBlobReader(PlainBlob.Open(new MemoryStream(iso)), ms);
         RvzWriter.Write(blob, ms, new RvzWriteOptions
         {
             Compression = CompressionType.Zstd,
@@ -572,8 +570,8 @@ public class RvzWriterTests
 
         // Eight 32 KiB groups with one worker flush every two groups: six groups must be in
         // the output before the final read. The old buffering writer wrote only after it.
-        Assert.True(lengthAtLastRead > 0x1000,
-            $"expected streamed group data before the last read, got {lengthAtLastRead} bytes");
+        Assert.True(blob.LengthAtLastRead > 0x1000,
+            $"expected streamed group data before the last read, got {blob.LengthAtLastRead} bytes");
         Assert.Equal(iso, Decode(ms.ToArray()));
     }
 
@@ -667,9 +665,11 @@ public class RvzWriterTests
         return iso;
     }
 
-    /// <summary>Wraps a blob reader and invokes a callback when a read reaches the image end.</summary>
-    private sealed class ObservingBlobReader(IBlobReader inner, Action onLastRead) : IBlobReader
+    /// <summary>Wraps a blob reader and records the output length when a read reaches the end.</summary>
+    private sealed class ObservingBlobReader(IBlobReader inner, Stream output) : IBlobReader
     {
+        public long LengthAtLastRead { get; private set; } = -1;
+
         public BlobType Type => inner.Type;
 
         public long Length => inner.Length;
@@ -680,7 +680,7 @@ public class RvzWriterTests
         {
             if (position + buffer.Length >= Length)
             {
-                onLastRead();
+                LengthAtLastRead = output.Length;
             }
 
             return inner.ReadAt(position, buffer);

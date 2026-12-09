@@ -30,7 +30,7 @@ the original disc image (`.iso`) **byte-for-byte**, including:
 > GUI for RVZSharp, maintained alongside this repository.
 
 ```
-dotnet add package RVZSharp --version 1.3.0
+dotnet add package RVZSharp --version 1.3.1
 ```
 
 - all six compression methods: NONE, PURGE (WIA), BZIP2, LZMA, LZMA2, Zstandard (100% managed
@@ -236,7 +236,7 @@ container magic).
 Install it as a .NET tool (or `winget install PureLogicCode.RVZSharp` on Windows):
 
 ```bash
-dotnet tool install -g RVZSharp.Cli --version 1.3.0
+dotnet tool install -g RVZSharp.Cli --version 1.3.1
 ```
 
 Or run the project from source:
@@ -301,7 +301,7 @@ highlights are summarized in [WhatsNew.md](https://github.com/purelogiccode/RVZS
 - `RVZSharp.Cli` — the `header`/`verify`/`convert`/`extract` tool (DolphinTool-compatible
   surface, plus the legacy `info`/`decode` commands, `--json` output, `-` stdin/stdout and
   shell completions); published as the `RVZSharp.Cli` .NET tool package.
-- `RVZSharp.Tests` — 613 synthetic tests (net8.0 + net9.0 + net10.0 + net11.0): unit (headers,
+- `RVZSharp.Tests` — 614 synthetic tests (net8.0 + net9.0 + net10.0 + net11.0): unit (headers,
   tables, codecs, PRNG, packing, exceptions, region rebuild, metadata/offset edge cases,
   low-level IO helpers) and end-to-end round-trips of synthetic RVZ files built by
   `TestRvzBuilder`, plus writer round trips (every codec × packing, GC + Wii, legacy → RVZ,
@@ -390,6 +390,18 @@ one-shot, so level 22 no longer reserves ~128 MiB per parallel worker (output ve
 byte-identical in Dolphin's `dolphin-tool`, including a full codec interop matrix in
 both directions), and the NuGet package ships without the empty symbols package
 (assemblies carry embedded PDBs). The public API stays compatible with 1.0.0.
+
+**1.3.1 (2026-12-09)** is a memory and packaging patch. `RvzWriter`/`WiaWriter` now stream
+each compressed batch straight to the (seekable) output instead of retaining every compressed
+group until the disc ends, so full Wii images no longer exhaust the ~2 GB address space of a
+32-bit process — this fixes the `OutOfMemoryException` reports from x86 Windows. The group
+table uses a reserved area (Dolphin's `headers_size_upper_bound`) and the file head is patched
+at the end; Wii partition decryption writes directly into the destination buffers. Packaging:
+the library no longer declares `Microsoft.NET.ILLink.Tasks` as a NuGet dependency, so consumers
+do not restore a build-only package transitively. Dependencies updated to Meziantou.Analyzer
+3.0.346, Microsoft.NET.Test.Sdk 18.13.0, xunit.runner.visualstudio 4.0.2, Serilog 4.4.2,
+Serilog.Sinks.Console 6.1.2, Serilog.Sinks.File 8.0.0 and Microsoft.SourceLink.GitHub 11.0.101.
+The public API stays compatible with 1.0.0.
 
 **1.3.0 (2026-11-27)** is a distribution release: the library, CLI and tests target
 .NET 8 through .NET 11 with C# 15, the CLI ships as the multi-target `RVZSharp.Cli` .NET

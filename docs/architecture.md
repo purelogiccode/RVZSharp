@@ -91,9 +91,9 @@ WiiVolume detection ──► data areas in disc order │
         │         WIA always stores the codec output)
         │              │
         ▼              ▼
-tables (partition = plain, raw + group = compressed;
-        RVZ 12-byte / WIA 8-byte group entries)
-layout iteration until the group-table size converges
+tables (partition = plain, raw = compressed; RVZ 12-byte /
+        WIA 8-byte group entries) + reserved group-table area;
+        groups streamed in order, table and head patched at the end
         │
         ▼
 file head (SHA-1 over disc struct, sizes, head hash)
@@ -109,9 +109,13 @@ Key points:
   see a consistent table.
 - Groups whose payload is all zeroes (and that have no exceptions) become **zero groups**
   (stored size 0) — this is what makes mostly-empty discs compress to kilobytes.
-- The group table's compressed size depends on the offsets inside it, so the writer
-  iterates the layout until the table size converges (typically 2 iterations), then emits
-  the file with all offsets aligned to 4 bytes.
+- The group table is built only after the last group has been compressed, so the writer
+  reserves an upper bound for it (`group entries × entry size + 0x100`, Dolphin's
+  `headers_size_upper_bound`) after the raw table, streams the group data in order, then
+  writes the table into the reserved area and patches the head/disc struct. If a codec
+  expands the table past the bound, the table is appended after the group data instead.
+  Only the current batch is buffered, so memory is bounded by the thread count and chunk
+  size rather than the disc size (full Wii images convert on 32-bit processes).
 - `GczWriter` is independent of this pipeline (Dolphin: `ConvertToGCZ`): the image is read
   in power-of-two blocks, each block is deflated (stored raw when deflate does not fit or
   saves fewer than 10 bytes), the per-block Adler-32 covers the stored bytes, and the

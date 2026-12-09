@@ -2,7 +2,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\RVZSharp\RVZSharp.csproj" />
-        <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
         <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -48,7 +47,7 @@
         <!-- Icon embedded in the built rvzsharp executable (Windows explorer). -->
         <ApplicationIcon>icon\icon.ico</ApplicationIcon>
         <Company>PureLogicCode.com</Company>
-        <!-- AssemblyVersion/FileVersion follow Directory.Build.props' Version (1.3.0), so
+        <!-- AssemblyVersion/FileVersion follow Directory.Build.props' Version, so
          the binary, telemetry and the update check all report the same product version. -->
         <NeutralLanguage>en</NeutralLanguage>
         <!-- No XML docs for the CLI: the publish output ships the single binary only. -->

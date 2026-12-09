@@ -40,7 +40,7 @@ implementations in
 |---|---|
 | Target frameworks | `net8.0`, `net9.0`, `net10.0`, `net11.0` (C# 15) |
 | Solution file | `CSharp_RVZSharp.sln` |
-| Tests | 613 fast library tests per framework (~1 min each) + 106 CLI tests + 276 real-file slow tests — the solution runs fast-only by default (`dotnet test CSharp_RVZSharp.sln -c Release`); run the slow suite explicitly with `dotnet test RVZSharp.Slow.Tests -c Release` |
+| Tests | 614 fast library tests per framework (~1 min each) + 106 CLI tests + 276 real-file slow tests — the solution runs fast-only by default (`dotnet test CSharp_RVZSharp.sln -c Release`); run the slow suite explicitly with `dotnet test RVZSharp.Slow.Tests -c Release` |
 | Read support | RVZ, WIA, GCZ, CISO/WBI, WBFS, TGC, NFS, plain ISO |
 | Write support | RVZ (None, Zstd, Bzip2, LZMA1, LZMA2; optional PRNG-junk packing), WIA (None, PURGE, Bzip2, LZMA1, LZMA2) and GCZ (zlib deflate) |
 | Reference sources | `References/dolphin-master/` (C++), `References/rvz-1.0.3/` (Go) |
@@ -49,7 +49,7 @@ implementations in
 
 | Page | What it covers |
 |---|---|
-| [What's new](whats-new.md) | Release highlights (1.3.0, 1.2.0, 1.1.1, 1.1.0, 1.0.0) |
+| [What's new](whats-new.md) | Release highlights (1.3.1, 1.3.0, 1.2.0, 1.1.1, 1.1.0, 1.0.0) |
 | [Getting started](getting-started.md) | Prerequisites, build, test, first commands |
 | [Packaging & distribution](packaging.md) | Library + CLI NuGet packages, WinGet, build, publish, versioning |
 | [CLI reference](usage-cli.md) | `convert`, `header`, `verify`, `extract` (+ legacy `info`/`decode`) — options and examples |
@@ -63,7 +63,7 @@ implementations in
 | [Contributing](contributing.md) | Development setup, conventions, tests and pull requests |
 | [Security](security.md) | Vulnerability reporting, supported versions and repository protections |
 | [API reference](https://purelogiccode.github.io/RVZSharp/api/) | Generated DocFX reference for the public library API |
-| [Release notes](release-notes-1.3.0.md) | 1.3.0, [1.2.0](release-notes-1.2.0.md), [1.1.1](release-notes-1.1.1.md), [1.1.0](release-notes-1.1.0.md) and [1.0.0](release-notes-1.0.0.md) announcement content (GitHub release posts) |
+| [Release notes](release-notes-1.3.1.md) | 1.3.1, [1.3.0](release-notes-1.3.0.md), [1.2.0](release-notes-1.2.0.md), [1.1.1](release-notes-1.1.1.md), [1.1.0](release-notes-1.1.0.md) and [1.0.0](release-notes-1.0.0.md) announcement content (GitHub release posts) |
 | [Roadmap & status](roadmap.md) | Milestones, limitations, open questions |
 | [FAQ](faq.md) | Common questions |
 

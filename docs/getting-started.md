@@ -52,7 +52,7 @@ instead, see [Building](#building) below.
 The library package supports .NET 8 through .NET 11:
 
 ```bash
-dotnet add package RVZSharp --version 1.3.0
+dotnet add package RVZSharp --version 1.3.1
 ```
 
 ## Repository layout
@@ -62,7 +62,7 @@ CSharp_RVZSharp.sln        solution file (fast test suite runs solution-wide)
 Directory.Build.props       net8.0/net9.0/net10.0/net11.0, C# 15, warnings as errors
 RVZSharp/                   the library (NuGet package RVZSharp)
 RVZSharp.Cli/               the CLI (NuGet tool package RVZSharp.Cli)
-RVZSharp.Tests/             fast unit + end-to-end tests (613 per framework)
+RVZSharp.Tests/             fast unit + end-to-end tests (614 per framework)
 RVZSharp.Cli.Tests/         CLI tests (106 per framework: parsing, extract paths, completions, update checker, logging)
 RVZSharp.Slow.Tests/        real-file tests (276) — kept out of the solution; run explicitly
 RVZSharp.Benchmarks/        BenchmarkDotNet throughput suite (net11.0, in the solution)
@@ -86,7 +86,7 @@ The build treats warnings as errors, so a clean build means zero warnings.
 dotnet test CSharp_RVZSharp.sln -c Release
 ```
 
-Expected result: `Passed: 613` library tests and `Passed: 106` CLI tests on each of
+Expected result: `Passed: 614` library tests and `Passed: 106` CLI tests on each of
 `net8.0`, `net9.0`, `net10.0` and `net11.0`. The real-file suite is not part of the
 solution and runs only when requested:
 

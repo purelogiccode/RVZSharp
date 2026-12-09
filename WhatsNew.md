@@ -1,11 +1,31 @@
 # What's new in RVZSharp
 
 Release highlights, newest first. The full announcements are in
+[`docs/release-notes-1.3.1.md`](docs/release-notes-1.3.1.md),
 [`docs/release-notes-1.3.0.md`](docs/release-notes-1.3.0.md),
 [`docs/release-notes-1.2.0.md`](docs/release-notes-1.2.0.md),
 [`docs/release-notes-1.1.1.md`](docs/release-notes-1.1.1.md),
 [`docs/release-notes-1.1.0.md`](docs/release-notes-1.1.0.md) and
 [`docs/release-notes-1.0.0.md`](docs/release-notes-1.0.0.md).
+
+## 1.3.1 (2026-12-09)
+
+A memory and packaging patch. The public API stays compatible with 1.0.0.
+
+- **32-bit OOM fixed** - `RvzWriter`/`WiaWriter` stream compressed groups to the output in
+  bounded batches instead of retaining the whole disc (~1.5 GB for a full Wii image), so
+  conversions complete in a 32-bit process. The group table is written into a reserved area
+  and the head is patched at the end; Wii partition decryption writes directly into its
+  destination buffers.
+- **Packaging** - `Microsoft.NET.ILLink.Tasks` is no longer a dependency of the `RVZSharp`
+  package; the SDK supplies the matching linker pack per target framework.
+- **Dependencies** - Meziantou.Analyzer 3.0.346, Microsoft.NET.Test.Sdk 18.13.0,
+  xunit.runner.visualstudio 4.0.2, Serilog 4.4.2, Serilog.Sinks.Console 6.1.2,
+  Serilog.Sinks.File 8.0.0 and Microsoft.SourceLink.GitHub 11.0.101; the WinGet manifest
+  uses the raw LICENSE URL to avoid transient GitHub blob 503s.
+- **Tests** - **614 library tests** and **106 CLI tests** per framework, plus the slow and
+  Dolphin differential suites; a regression test asserts group data is streamed before the
+  input is fully read.
 
 ## 1.3.0 (2026-11-27)
 

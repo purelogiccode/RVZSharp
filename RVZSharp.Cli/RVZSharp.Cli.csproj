@@ -2,17 +2,17 @@
 
     <ItemGroup>
         <ProjectReference Include="..\RVZSharp\RVZSharp.csproj" />
-        <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" />
+        <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
         <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <!-- CP1252 / Shift-JIS decoders for the disc internal name: provided in-box on every
          supported target framework (Dolphin: Volume::DecodeString). -->
-        <PackageReference Include="Serilog" Version="4.4.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.342">
+        <PackageReference Include="Serilog" Version="4.4.2" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.346">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </PackageReference>

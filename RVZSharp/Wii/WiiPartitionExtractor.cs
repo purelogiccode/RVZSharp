@@ -76,30 +76,34 @@ public sealed class WiiPartitionExtractor : IDisposable
                 $"Partition read at 0x{discOffset:X} returned {read} of {encrypted.Length} bytes.");
         }
 
-        // Decrypt the data and hash areas of every sector.
+        // Decrypt the data and hash areas of every sector directly into the destination
+        // buffers. TransformBlock reads the ciphertext straight from `encrypted`, so no
+        // per-sector copies are needed. The data area is decrypted first: its IV at 0x3D0
+        // is still ciphertext then; the hash area (which contains the IV) is decrypted
+        // afterwards, so it does not disturb the data decryption.
         var data = new byte[blockCount * WiiHashCalculator.SectorDataSize];
         var hashBlocks = new byte[blockCount][];
+        var zeroIv = new byte[16];
         for (var block = 0; block < blockCount; block++)
         {
-            var sector = encrypted.AsSpan(block * PartitionRegionBuilder.SectorSize);
-
-            var dataBlock = new byte[WiiHashCalculator.SectorDataSize];
-            var iv = sector.Slice(PartitionRegionBuilder.IvOffset, 16).ToArray();
+            var sectorOffset = block * PartitionRegionBuilder.SectorSize;
+            var iv = encrypted.AsSpan(
+                sectorOffset + PartitionRegionBuilder.IvOffset, 16).ToArray();
             using (var decryptor = _aes.CreateDecryptor(_aes.Key, iv))
             {
                 decryptor.TransformBlock(
-                    sector.Slice(WiiHashCalculator.HashBlockSize, dataBlock.Length).ToArray(),
-                    0, dataBlock.Length, dataBlock, 0);
+                    encrypted,
+                    sectorOffset + WiiHashCalculator.HashBlockSize,
+                    WiiHashCalculator.SectorDataSize,
+                    data,
+                    block * WiiHashCalculator.SectorDataSize);
             }
 
-            dataBlock.CopyTo(data, block * WiiHashCalculator.SectorDataSize);
-
             var hashBlock = new byte[WiiHashCalculator.HashBlockSize];
-            using (var hashDecryptor = _aes.CreateDecryptor(_aes.Key, new byte[16]))
+            using (var hashDecryptor = _aes.CreateDecryptor(_aes.Key, zeroIv))
             {
                 hashDecryptor.TransformBlock(
-                    sector[..WiiHashCalculator.HashBlockSize].ToArray(),
-                    0, WiiHashCalculator.HashBlockSize, hashBlock, 0);
+                    encrypted, sectorOffset, WiiHashCalculator.HashBlockSize, hashBlock, 0);
             }
 
             hashBlocks[block] = hashBlock;

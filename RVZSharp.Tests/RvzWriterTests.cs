@@ -1,4 +1,5 @@
 using RVZSharp.Blobs;
+using RVZSharp.Interfaces;
 using RVZSharp.Models;
 using RVZSharp.Tests.Helpers;
 
@@ -544,6 +545,38 @@ public class RvzWriterTests
         Assert.All(reader.RawDataEntries, entry => Assert.True(entry.NumGroups > 0));
     }
 
+    /// <summary>Verifies that group data is streamed instead of retained until the end.</summary>
+    [Fact]
+    public void GroupData_IsStreamedBeforeInputIsFullyRead()
+    {
+        // Regression for the 32-bit OOM reports: the writer used to retain every compressed
+        // group until the whole disc had been read (a full Wii image needs ~1.5 GB). With
+        // streaming, completed batches are already in the output when the last read happens.
+        var iso = new byte[0x8000 * 8];
+        new Random(7).NextBytes(iso);
+        iso[0x1C] = 0xC2; // GC DVD magic (0xC2339F3D)
+        iso[0x1D] = 0x33;
+        iso[0x1E] = 0x9F;
+        iso[0x1F] = 0x3D;
+
+        using var ms = new MemoryStream();
+        var lengthAtLastRead = -1L;
+        using var blob = new ObservingBlobReader(
+            PlainBlob.Open(new MemoryStream(iso)), () => lengthAtLastRead = ms.Length);
+        RvzWriter.Write(blob, ms, new RvzWriteOptions
+        {
+            Compression = CompressionType.Zstd,
+            ChunkSize = 0x8000,
+            MaxThreads = 1
+        });
+
+        // Eight 32 KiB groups with one worker flush every two groups: six groups must be in
+        // the output before the final read. The old buffering writer wrote only after it.
+        Assert.True(lengthAtLastRead > 0x1000,
+            $"expected streamed group data before the last read, got {lengthAtLastRead} bytes");
+        Assert.Equal(iso, Decode(ms.ToArray()));
+    }
+
     /// <summary>Verifies that an all-zero Wii partition round trips.</summary>
     [Theory]
     [MemberData(nameof(CompressionCases))]
@@ -632,6 +665,31 @@ public class RvzWriterTests
         var junk2 = ReferencePrng.Generate(seed, 0x220000 + 0x1234, 0x30000); // unaligned
         junk2.CopyTo(iso, 0x220000 + 0x1234);
         return iso;
+    }
+
+    /// <summary>Wraps a blob reader and invokes a callback when a read reaches the image end.</summary>
+    private sealed class ObservingBlobReader(IBlobReader inner, Action onLastRead) : IBlobReader
+    {
+        public BlobType Type => inner.Type;
+
+        public long Length => inner.Length;
+
+        public int BlockSize => inner.BlockSize;
+
+        public int ReadAt(long position, Span<byte> buffer)
+        {
+            if (position + buffer.Length >= Length)
+            {
+                onLastRead();
+            }
+
+            return inner.ReadAt(position, buffer);
+        }
+
+        public void Dispose()
+        {
+            inner.Dispose();
+        }
     }
 
     private static void WriteBe32(byte[] data, int offset, uint value)

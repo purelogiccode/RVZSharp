@@ -357,9 +357,10 @@ The writer mirrors Dolphin's converter:
 - All tables carry SHA-1 checksums; the output is fully self-describing and validated by
   any conforming reader (including Dolphin).
 - **Parallel compression:** groups are packed and compressed on a bounded worker pool (one
-  encoder per worker, like Dolphin's `MultithreadedCompressor`) and appended in group
-  order, so the output is byte-identical regardless of `MaxThreads`. Only compressed
-  groups are retained, so memory stays bounded by the thread count, not the disc size.
+  encoder per worker, like Dolphin's `MultithreadedCompressor`) and written to the output in
+  group order as each batch completes, so the output is byte-identical regardless of
+  `MaxThreads`. Only the current batch is buffered, so memory stays bounded by the thread
+  count and chunk size, not the disc size — full Wii images convert on 32-bit processes.
 
 ### `RvzWriteOptions`
 

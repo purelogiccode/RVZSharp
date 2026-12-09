@@ -318,10 +318,38 @@ internal static class WiaRvzWriter
             groupIndex += (int)area.Groups;
         }
 
+        // The partition and raw tables are fixed before any group is compressed. The group
+        // table is not: its entries carry every group's stored size, so it can only be built
+        // after all groups have been compressed. Reserve an upper bound for it after the raw
+        // table (Dolphin: headers_size_upper_bound) and stream the group data straight to the
+        // output; a full-size disc is never held in memory. This matters on 32-bit processes,
+        // where retaining the whole compressed disc (~1.5 GB for a Wii image) exhausts the
+        // user address space.
+        var partitionTable = BuildPartitionTable(areas);
+        var rawTable = BuildRawTable(areas);
+        var rawTableStored = CompressTable(encoder, rawTable);
+        // WIA group entries are 8 bytes (offset, size); RVZ entries are 12 (offset,
+        // size|flag, packed size). The +0x100 covers codec expansion (Dolphin does the same).
+        var groupEntrySize = isWia ? 8 : 12;
+        var groupTableUpperBound = AlignUp(
+            (ulong)groupIndex * (ulong)groupEntrySize + 0x100, 4);
+        var partOffset = (ulong)(WiaFileHead.Size + WiaDisc.Size);
+        var rawOffset = partOffset + (ulong)partitionTable.Length;
+        var groupTableOffset = rawOffset + (ulong)rawTableStored.Length;
+        var groupDataStart = AlignUp(groupTableOffset + groupTableUpperBound, 4);
+
+        // Placeholder head and disc struct: both are patched once the final file size and
+        // group-table layout are known. The zero fill also puts the stream at the fixed
+        // group-data start.
+        output.Write(new byte[WiaFileHead.Size + WiaDisc.Size]);
+        output.Write(partitionTable);
+        output.Write(rawTableStored);
+        output.Write(new byte[checked((int)(groupDataStart - (ulong)output.Position))]);
+
         // Process the areas in disc order: read, decrypt/transform, then pack and compress in
         // parallel batches (the output is byte-identical regardless of the thread count, since
-        // results are appended in group order).
-        var sink = new GroupSink(options, isWia, cancellationToken);
+        // results are written in group order).
+        var sink = new GroupSink(output, (long)groupDataStart, options, isWia, cancellationToken);
         foreach (var area in areas)
         {
             if (area.IsPartition)
@@ -335,111 +363,38 @@ internal static class WiaRvzWriter
         }
 
         sink.Flush();
-        var groupData = sink.GroupData;
         var groupEntries = sink.GroupEntries;
 
-        // Tables. The group table is compressed like the group data, and its size depends on
-        // the data offsets inside it; iterate until the layout is stable (same approach as the
-        // RVZ test builder). The raw table is compressed once (its bytes are fixed).
-        var partitionTable = BuildPartitionTable(areas);
-        var rawTable = BuildRawTable(areas);
-        var rawTableStored = CompressTable(encoder, rawTable);
-        // The group table's stored size determines the group data offsets, which the table
-        // itself encodes — a circular dependency (Dolphin avoids it by writing the tables
-        // after the group data; here the tables come first, so we iterate). Each pass builds
-        // the table from the previous stored size. A layout is valid as soon as the actual
-        // stored size fits in the space its offsets assumed (stored <= layout size; the
-        // difference becomes dead padding). Exact equality is not guaranteed — compressed
-        // sizes are not monotone in the content and can cycle (bzip2) — so keep the tightest
-        // valid layout seen and stop at the first perfect fit.
-        var tableBase = (ulong)(WiaFileHead.Size + WiaDisc.Size + partitionTable.Length +
-                                rawTableStored.Length);
-        byte[] groupTableStored = [];
-        var bestLayoutSize = 0;
-        var bestPadding = long.MaxValue;
-        var layoutSize = 0;
-        for (var iteration = 0; iteration < 32; iteration++)
+        // The group table is compressed like the group data. It normally fits in the reserved
+        // area; if a codec expands it beyond that bound (possible for PURGE), append it after
+        // the group data and point the disc struct at it.
+        var groupTableStored = CompressTable(encoder, BuildGroupTable(groupEntries, isWia));
+        if ((ulong)groupTableStored.Length <= groupTableUpperBound)
         {
-            var running = AlignUp(tableBase + (ulong)layoutSize, 4);
-            for (var i = 0; i < groupEntries.Count; i++)
-            {
-                var size = (ulong)groupEntries[i].StoredSize;
-                groupEntries[i] = new GroupEntry(running, groupEntries[i].StoredSize,
-                    groupEntries[i].UsesDiscCompression, groupEntries[i].RvzPackedSize);
-                running += AlignUp(size, 4);
-            }
-
-            var stored = CompressTable(encoder, BuildGroupTable(groupEntries, isWia));
-            if (stored.Length <= layoutSize)
-            {
-                var padding = layoutSize - stored.Length;
-                if (padding < bestPadding)
-                {
-                    groupTableStored = stored;
-                    bestLayoutSize = layoutSize;
-                    bestPadding = padding;
-                }
-
-                if (padding == 0)
-                {
-                    break;
-                }
-            }
-
-            layoutSize = stored.Length;
+            output.Position = (long)groupTableOffset;
+            output.Write(groupTableStored);
+        }
+        else
+        {
+            groupTableOffset = (ulong)output.Length;
+            output.Position = (long)groupTableOffset;
+            output.Write(groupTableStored);
         }
 
-        if (bestPadding == long.MaxValue)
-        {
-            throw new RvzFormatException("The group table layout did not converge.");
-        }
-
-        // Write the file: head + disc struct + tables + group data. The caller owns the
-        // output stream, so it is not disposed here.
-        var file = output;
-        const ulong partOffset = WiaFileHead.Size + WiaDisc.Size;
-        var rawOffset = partOffset + (ulong)partitionTable.Length;
-        var groupOffset = rawOffset + (ulong)rawTableStored.Length;
         var rawCount = (uint)areas.Count(a => !a.IsPartition);
         var partitionCount = (uint)areas.Where(a => a.IsPartition)
             .Select(a => a.Partition.Offset).Distinct().Count();
-
         var discStruct = BuildDiscStruct((uint)discType, options, props, discHeader,
             partitionCount, rawCount, partOffset, rawOffset,
-            rawTableStored.Length, groupOffset, groupTableStored.Length, groupEntries.Count);
+            rawTableStored.Length, groupTableOffset, groupTableStored.Length, groupEntries.Count);
         SHA1.HashData(partitionTable).CopyTo(discStruct, 0xA0);
 
-        var head = BuildFileHead(format, isoSize, discStruct);
-        file.Write(head);
-        file.Write(discStruct);
-        file.Write(partitionTable);
-        file.Write(rawTableStored);
-        file.Write(groupTableStored);
-
-        // Pad to the aligned group-data start. The group offsets in the table were computed
-        // from bestLayoutSize (which may exceed the stored table size when the table had to
-        // fit with padding), so pad to that, not to groupTableStored.Length.
-        var alignedStart = AlignUp((ulong)(WiaFileHead.Size + WiaDisc.Size + partitionTable.Length +
-                                           rawTableStored.Length) + (ulong)bestLayoutSize, 4);
-        var pad = (int)(alignedStart - (ulong)file.Position);
-        if (pad > 0)
-        {
-            file.Write(new byte[pad]);
-        }
-
-        foreach (var data in groupData)
-        {
-            file.Write(data);
-            var padding = (4 - data.Length % 4) % 4;
-            if (padding > 0)
-            {
-                file.Write(new byte[padding]);
-            }
-        }
-
-        // The file head's rvz_file_size is only known after writing everything.
-        file.Position = 0;
-        file.Write(BuildFileHead(format, isoSize, discStruct, file.Length));
+        // The file head's rvz_file_size is only known after writing everything. The caller
+        // owns the output stream, so it is not disposed here.
+        var head = BuildFileHead(format, isoSize, discStruct, output.Length);
+        output.Position = 0;
+        output.Write(head);
+        output.Write(discStruct);
     }
 
     private static void AddRawGap(List<AreaEntry> areas, ref ulong lastRawOffset, ulong offset)
@@ -606,30 +561,39 @@ internal static class WiaRvzWriter
 
     /// <summary>
     /// Collects group jobs and compresses them in bounded parallel batches, one encoder per
-    /// worker (Dolphin: MultithreadedCompressor). Results are appended in group order, so the
+    /// worker (Dolphin: MultithreadedCompressor). Each batch is written to the output in group
+    /// order as soon as it is compressed, so the writer never retains the whole disc; the
     /// output bytes do not depend on <see cref="RvzWriteOptions.MaxThreads"/>.
     /// </summary>
     private sealed class GroupSink
     {
+        // Upper bound for the queued (uncompressed) payloads. Two groups per worker keeps
+        // every worker busy; the byte cap additionally keeps 32 MiB WIA chunks from queueing
+        // hundreds of megabytes on 32-bit processes.
+        private const long MaxQueuedBytes = 128L * 1024 * 1024;
+
+        private readonly Stream _output;
         private readonly RvzWriteOptions _options;
         private readonly bool _isWia;
         private readonly int _maxThreads;
         private readonly CancellationToken _cancellationToken;
         private readonly List<GroupJob> _batch = [];
         private readonly int _batchCapacity;
+        private long _position;
 
-        public GroupSink(RvzWriteOptions options, bool isWia, CancellationToken cancellationToken)
+        public GroupSink(Stream output, long groupDataStart, RvzWriteOptions options, bool isWia,
+            CancellationToken cancellationToken)
         {
+            _output = output;
+            _position = groupDataStart;
             _options = options;
             _isWia = isWia;
             _cancellationToken = cancellationToken;
             _maxThreads = options.MaxThreads > 0 ? options.MaxThreads : Environment.ProcessorCount;
-            // Two groups per worker keeps every worker busy without buffering the whole
-            // disc's payloads (only the compressed groups are retained).
-            _batchCapacity = Math.Max(1, _maxThreads * 2);
+            _batchCapacity = Math.Max(1, Math.Min(
+                _maxThreads * 2,
+                (int)(MaxQueuedBytes / Math.Max(1, options.ChunkSize))));
         }
-
-        public List<byte[]> GroupData { get; } = [];
 
         public List<GroupEntry> GroupEntries { get; } = [];
 
@@ -680,10 +644,20 @@ internal static class WiaRvzWriter
                     _ => { });
             }
 
+            _output.Position = _position;
             foreach (var result in results)
             {
-                GroupData.Add(result.Stored);
-                GroupEntries.Add(result.Entry);
+                var entry = result.Entry;
+                GroupEntries.Add(new GroupEntry((ulong)_position, entry.StoredSize,
+                    entry.UsesDiscCompression, entry.RvzPackedSize));
+                _output.Write(result.Stored);
+                var padding = (4 - result.Stored.Length % 4) % 4;
+                if (padding > 0)
+                {
+                    _output.Write(new byte[padding]);
+                }
+
+                _position += result.Stored.Length + padding;
             }
 
             _batch.Clear();

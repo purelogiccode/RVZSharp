@@ -28,6 +28,9 @@ dotnet tool install -g RVZSharp.Cli --version 1.3.1
 rvzsharp --help
 ```
 
+macOS release bundles are Apple Silicon only (`.dmg`); on Intel Macs install the
+`RVZSharp.Cli` .NET tool package (the command above) instead.
+
 On Windows, WinGet installs the release bundle and the .NET 11 runtime:
 
 ```powershell

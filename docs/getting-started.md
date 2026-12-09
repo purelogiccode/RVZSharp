@@ -34,11 +34,11 @@ Or download the platform archive from the
 | `rvzsharp_v<version>_win-arm64.zip` | Windows 11, arm64 |
 | `rvzsharp_v<version>_linux-x64.tar.gz` | Linux, x64 |
 | `rvzsharp_v<version>_linux-arm64.tar.gz` | Linux, arm64 |
-| `rvzsharp_v<version>_osx-x64.zip` | macOS, Intel |
 | `rvzsharp_v<version>_osx-arm64.dmg` | macOS, Apple Silicon |
 
-Extract the archive (`unzip`/`Expand-Archive` for `.zip`, `tar -xzf` for `.tar.gz`, open
-the `.dmg` and copy the executable on Apple Silicon), then run `RVZSharp`
+macOS bundles are Apple Silicon only; Intel Macs can install the `RVZSharp.Cli` .NET tool
+package instead. Extract the archive (`unzip`/`Expand-Archive` for `.zip`, `tar -xzf` for
+`.tar.gz`, open the `.dmg` and copy the executable on Apple Silicon), then run `RVZSharp`
 (`RVZSharp.exe` on Windows). Each bundle holds the single-file executable plus `LICENSE`,
 `README.md`, `WhatsNew.md` and `THIRD-PARTY-NOTICES.md`. The executables are
 framework-dependent — the .NET runtime is not embedded — so install the

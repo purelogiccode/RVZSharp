@@ -92,7 +92,7 @@ dotnet pack RVZSharp.Cli/RVZSharp.Cli.csproj -c Release -p:ContinuousIntegration
 Releases are built by `.github/workflows/release.yml`. Push a tag `v<version>`
 (`v1.1.0`, `v1.3.1-beta.1`, … — valid SemVer after the leading `v`):
 
-1. **CLI bundles** — the framework-dependent single-file CLI is published for six
+1. **CLI bundles** — the framework-dependent single-file CLI is published for five
    runtimes, smoke-tested on a native runner (`--help` must exit 0) and packaged, each
    archive holding the executable plus `LICENSE`, `README.md`, `WhatsNew.md` and
    `THIRD-PARTY-NOTICES.md`:
@@ -103,21 +103,22 @@ Releases are built by `.github/workflows/release.yml`. Push a tag `v<version>`
    | `rvzsharp_v<version>_win-arm64.zip` | Windows 11 (arm64) |
    | `rvzsharp_v<version>_linux-x64.tar.gz` | Ubuntu 24.04 (x64) |
    | `rvzsharp_v<version>_linux-arm64.tar.gz` | Ubuntu 24.04 (arm64) |
-   | `rvzsharp_v<version>_osx-x64.zip` | macOS 15 (Intel) |
-   | `rvzsharp_v<version>_osx-arm64.dmg` | macOS 26 (Apple Silicon) |
+   | `rvzsharp_v<version>_osx-arm64.dmg` | macOS (Apple Silicon) |
 
    The bundles are framework-dependent: the .NET 11 runtime is **not** embedded, so
    target machines install it (see
    [Getting started](getting-started.md#install-the-cli)). Linux uses `tar.gz` (which
-   preserves the executable bit), macOS Intel uses `zip(1)` for the same reason, and
-   Apple Silicon ships as a compressed UDZO `.dmg`.
+   preserves the executable bit) and Apple Silicon macOS ships as a compressed UDZO
+   `.dmg`. macOS bundles are Apple Silicon only; Intel Macs use the `RVZSharp.Cli` .NET
+   tool package.
 2. **NuGet packages** — `dotnet pack` builds `RVZSharp.<version>.nupkg` with
    API-compat validation and the embedded SBOM, plus
    `RVZSharp.Cli.<version>.nupkg`, the multi-target .NET tool package (embedded PDBs,
    so no symbols package).
-3. **GitHub Release** — created with the six archives, `SHA256SUMS.txt`, both packages and
-   `rvzsharp_v<version>_winget.zip` containing the generated WinGet manifests. The notes
-   come from `docs/release-notes-<version>.md` when that file exists
+3. **GitHub Release** — created with the five archives, `SHA256SUMS.txt` and
+   `rvzsharp_v<version>_winget.zip` containing the generated WinGet manifests. The NuGet
+   packages are published only to nuget.org and are **not** attached to the GitHub
+   Release. The notes come from `docs/release-notes-<version>.md` when that file exists
    (`release-notes-1.0.0.md` shows the format); otherwise a fallback body is used. Tags
    containing `-` are marked as pre-releases.
 4. **nuget.org** — stable versions of both packages are pushed automatically when the
@@ -263,15 +264,16 @@ From a source checkout:
 dotnet build CSharp_RVZSharp.sln -c Release
 dotnet run --project RVZSharp.Cli -c Release -- header -i game.rvz
 
-# Release bundles (all six RIDs), framework-dependent single-file:
+# Release bundles (all five RIDs), framework-dependent single-file:
 dotnet publish RVZSharp.Cli -c Release -f net11.0 -r win-x64 --self-contained false \
     -p:PublishSingleFile=true
 ```
 
 Each GitHub Release (see [Release process](#release-process)) ships
 `rvzsharp_v<version>_<rid>.{zip|tar.gz|dmg}` bundles (`win-x64`, `win-arm64`,
-`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`) — extract the archive, install the
+`linux-x64`, `linux-arm64`, `osx-arm64`) — extract the archive, install the
 [.NET 11 Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) and run `RVZSharp`
 (`RVZSharp.exe` on Windows); see [Getting started](getting-started.md#install-the-cli).
-The .NET tool package does not need a specific runtime release: it selects the matching
-`net8.0`–`net11.0` asset from the installed runtime.
+macOS bundles are Apple Silicon only; Intel Macs use the `RVZSharp.Cli` .NET tool
+package. The .NET tool package does not need a specific runtime release: it selects the
+matching `net8.0`–`net11.0` asset from the installed runtime.

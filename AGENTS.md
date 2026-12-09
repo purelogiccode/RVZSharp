@@ -37,7 +37,8 @@ RVZSharp is a pure managed .NET library and command-line tool for GameCube/Wii d
 - The library, CLI and tests target `net8.0`, `net9.0`, `net10.0` and `net11.0` with
   C# 15; the benchmarks target `net11.0`.
 - Windows, Linux or macOS. The CLI ships framework-dependent single-file builds for
-  `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
+  `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64` (Apple Silicon only;
+  Intel macOS bundles are not distributed — Intel Macs use the .NET tool package).
 - Optional for slow tests: `DolphinTool.exe` at the repository root.
 
 ## Build and test
@@ -157,12 +158,18 @@ live in `RVZSharp.Cli` and use Serilog exclusively:
    `RVZSharp/RVZSharp.csproj`, and update `WhatsNew.md`.
 2. Add `docs/release-notes-<version>.md`.
 3. Push a `v<version>` tag. `.github/workflows/release.yml` builds all RIDs, runs the
-   smoke tests, packages Windows/macOS Intel bundles as `.zip`, Linux as `.tar.gz` and
-   Apple Silicon as `.dmg`, packs both NuGet packages (`RVZSharp` and the `RVZSharp.Cli`
-   .NET tool), creates the GitHub Release with checksums and the WinGet manifest bundle,
-   pushes stable versions to nuget.org when `NUGET_API_KEY` is configured, and submits
-   the WinGet manifest when `WINGET_TOKEN` is configured.
-4. Dry-run with `workflow_dispatch` and a version input; no release is created.
+   smoke tests, packages Windows bundles as `.zip`, Linux as `.tar.gz` and Apple Silicon
+   macOS as `.dmg` (there is no Intel macOS bundle), packs both NuGet packages
+   (`RVZSharp` and the `RVZSharp.Cli` .NET tool), creates the GitHub Release with
+   checksums and the WinGet manifest bundle, pushes stable versions to nuget.org when
+   `NUGET_API_KEY` is configured, and submits the WinGet manifest when `WINGET_TOKEN`
+   is configured.
+4. **GitHub Releases must never attach `.nupkg` files.** NuGet packages are distributed
+   exclusively through nuget.org. A GitHub Release contains only the CLI archives,
+   `SHA256SUMS.txt` and `rvzsharp_v<version>_winget.zip`; do not add `.nupkg` to the
+   `softprops/action-gh-release` file list or download the package artifact into the
+   release job.
+5. Dry-run with `workflow_dispatch` and a version input; no release is created.
 
 ## Linux VM validation
 

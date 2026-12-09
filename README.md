@@ -239,6 +239,9 @@ Install it as a .NET tool (or `winget install PureLogicCode.RVZSharp` on Windows
 dotnet tool install -g RVZSharp.Cli --version 1.3.1
 ```
 
+macOS release bundles are Apple Silicon only (`.dmg`); on Intel Macs install the
+`RVZSharp.Cli` .NET tool package instead.
+
 Or run the project from source:
 
 ```

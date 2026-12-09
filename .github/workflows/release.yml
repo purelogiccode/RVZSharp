@@ -5,16 +5,17 @@ name: Release
 #   Push a tag `v<version>` (e.g. `v1.2.0`, `v1.3.0-beta.1`; valid SemVer after the
 #   leading `v`, no `+build` metadata) to:
 #     1. publish the framework-dependent single-file CLI for win-x64, win-arm64,
-#        linux-x64, linux-arm64, osx-x64 and osx-arm64 (the .NET 11 runtime is NOT
+#        linux-x64, linux-arm64 and osx-arm64 (the .NET 11 runtime is NOT
 #        embedded: target machines install the .NET 11 Runtime), smoke-test each
 #        binary on a native runner, and package it with LICENSE, THIRD-PARTY-NOTICES.md,
-#        README.md and WhatsNew.md -> rvzsharp_v<version>_<rid>.zip on Windows and
-#        macOS Intel, .tar.gz on Linux and .dmg on Apple Silicon (the naming the
-#        update-check clients expect)
+#        README.md and WhatsNew.md -> rvzsharp_v<version>_<rid>.zip on Windows,
+#        .tar.gz on Linux and .dmg on Apple Silicon (the naming the update-check
+#        clients expect)
 #     2. pack the RVZSharp library and RVZSharp.Cli .NET tool NuGet packages
 #        (embedded PDBs, so no symbols package)
-#     3. create the GitHub Release with the archives, SHA256SUMS.txt, the packages and
-#        the generated WinGet manifest bundle; the release notes come from
+#     3. create the GitHub Release with the archives, SHA256SUMS.txt and the generated
+#        WinGet manifest bundle; the NuGet packages are published only to nuget.org and
+#        are never attached to the release. The release notes come from
 #        docs/release-notes-<version>.md when present
 #     4. push both packages to nuget.org for stable versions (needs the NUGET_API_KEY
 #        repository secret from nuget.org -> API Keys)
@@ -99,10 +100,6 @@ jobs:
             os: ubuntu-24.04-arm
             exe: RVZSharp
             archive: tar.gz
-          - rid: osx-x64
-            os: macos-15-intel
-            exe: RVZSharp
-            archive: zip
           - rid: osx-arm64
             os: macos-latest
             exe: RVZSharp
@@ -212,11 +209,6 @@ jobs:
           pattern: rvzsharp-${{ needs.version.outputs.version }}-*
           path: artifacts/release
           merge-multiple: true
-      - name: Download packages
-        uses: actions/download-artifact@v8
-        with:
-          name: packages-${{ needs.version.outputs.version }}
-          path: artifacts/release
       - name: Checksums + release body
         shell: pwsh
         env:
@@ -251,7 +243,6 @@ jobs:
             artifacts/release/*.tar.gz
             artifacts/release/*.dmg
             artifacts/release/SHA256SUMS.txt
-            artifacts/release/*.nupkg
 
   winget:
     name: Submit WinGet manifest

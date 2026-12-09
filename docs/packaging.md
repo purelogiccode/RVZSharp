@@ -9,7 +9,7 @@ documents what the packages contain, how to build and publish them, and the qual
 | | |
 |---|---|
 | Package IDs | `RVZSharp` (library), `RVZSharp.Cli` (.NET tool) |
-| Version | `1.3.1` (SemVer; bumped per release) |
+| Version | `1.4.0` (SemVer; bumped per release) |
 | Target frameworks | `net8.0`, `net9.0`, `net10.0`, `net11.0` (C# 15) |
 | License | GPL-2.0-or-later (`PackageLicenseExpression`) |
 | Dependencies | library: `LZMA-SDK`, `SharpZipLib`, `ZstdSharp.Port`; CLI: `Serilog`, `Serilog.Sinks.Console`, `Serilog.Sinks.File` (all pure managed) |
@@ -90,7 +90,7 @@ dotnet pack RVZSharp.Cli/RVZSharp.Cli.csproj -c Release -p:ContinuousIntegration
 ## Release process
 
 Releases are built by `.github/workflows/release.yml`. Push a tag `v<version>`
-(`v1.1.0`, `v1.3.1-beta.1`, … — valid SemVer after the leading `v`):
+(`v1.1.0`, `v1.4.0-beta.1`, … — valid SemVer after the leading `v`):
 
 1. **CLI bundles** — the framework-dependent single-file CLI is published for five
    runtimes, smoke-tested on a native runner (`--help` must exit 0) and packaged, each
@@ -171,10 +171,10 @@ dotnet pack RVZSharp/RVZSharp.csproj -c Release
 dotnet pack RVZSharp.Cli/RVZSharp.Cli.csproj -c Release
 
 # 2. Push both (the API key comes from nuget.org → API Keys).
-dotnet nuget push RVZSharp/bin/Release/RVZSharp.1.3.1.nupkg \
+dotnet nuget push RVZSharp/bin/Release/RVZSharp.1.4.0.nupkg \
     --source https://api.nuget.org/v3/index.json \
     --api-key <NUGET_API_KEY>
-dotnet nuget push RVZSharp.Cli/bin/Release/RVZSharp.Cli.1.3.1.nupkg \
+dotnet nuget push RVZSharp.Cli/bin/Release/RVZSharp.Cli.1.4.0.nupkg \
     --source https://api.nuget.org/v3/index.json \
     --api-key <NUGET_API_KEY>
 ```
@@ -197,7 +197,7 @@ Generate and inspect the manifests locally with the release zips:
 
 ```powershell
 ./scripts/Generate-WingetManifests.ps1 `
-    -Version 1.3.1 -ReleaseTag v1.3.1 `
+    -Version 1.4.0 -ReleaseTag v1.4.0 `
     -InputDirectory artifacts/release `
     -OutputDirectory artifacts/winget-manifests
 
@@ -208,7 +208,7 @@ To submit manually, download the `rvzsharp_v<version>_winget.zip` asset from the
 release, unzip it and run:
 
 ```powershell
-wingetcreate submit --prtitle "Update PureLogicCode.RVZSharp to 1.3.1" `
+wingetcreate submit --prtitle "Update PureLogicCode.RVZSharp to 1.4.0" `
     --token <WINGET_TOKEN> --no-open artifacts/winget-manifests
 ```
 
@@ -241,7 +241,7 @@ To test the package without publishing:
 ```
 
 ```bash
-dotnet add package RVZSharp --version 1.3.1
+dotnet add package RVZSharp --version 1.4.0
 ```
 
 ## The CLI

@@ -30,7 +30,7 @@ the original disc image (`.iso`) **byte-for-byte**, including:
 > GUI for RVZSharp, maintained alongside this repository.
 
 ```
-dotnet add package RVZSharp --version 1.3.1
+dotnet add package RVZSharp --version 1.4.0
 ```
 
 - all six compression methods: NONE, PURGE (WIA), BZIP2, LZMA, LZMA2, Zstandard (100% managed
@@ -236,7 +236,7 @@ container magic).
 Install it as a .NET tool (or `winget install PureLogicCode.RVZSharp` on Windows):
 
 ```bash
-dotnet tool install -g RVZSharp.Cli --version 1.3.1
+dotnet tool install -g RVZSharp.Cli --version 1.4.0
 ```
 
 macOS release bundles are Apple Silicon only (`.dmg`); on Intel Macs install the
@@ -393,6 +393,16 @@ one-shot, so level 22 no longer reserves ~128 MiB per parallel worker (output ve
 byte-identical in Dolphin's `dolphin-tool`, including a full codec interop matrix in
 both directions), and the NuGet package ships without the empty symbols package
 (assemblies carry embedded PDBs). The public API stays compatible with 1.0.0.
+
+**1.4.0 (2026-12-09)** is a distribution release. macOS bundles are now Apple Silicon only
+(`osx-arm64` `.dmg`); the Intel macOS bundle is discontinued, and Intel Macs can use the
+`RVZSharp.Cli` .NET tool package. GitHub Releases no longer attach `.nupkg` files — the
+NuGet packages are published exclusively to nuget.org, and releases contain only the CLI
+archives, `SHA256SUMS.txt` and the WinGet manifest bundle. macOS CI and release jobs are
+pinned to the `macos-15` arm64 runner to avoid `macos-latest` capacity cancellations. The
+release includes the 1.3.1 fixes: streamed writer batches (32-bit OOM), in-place Wii sector
+decryption and no `ILLink.Tasks` package dependency. The public API stays compatible with
+1.0.0.
 
 **1.3.1 (2026-12-09)** is a memory and packaging patch. `RvzWriter`/`WiaWriter` now stream
 each compressed batch straight to the (seekable) output instead of retaining every compressed

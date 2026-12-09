@@ -52,7 +52,7 @@ instead, see [Building](#building) below.
 The library package supports .NET 8 through .NET 11:
 
 ```bash
-dotnet add package RVZSharp --version 1.3.1
+dotnet add package RVZSharp --version 1.4.0
 ```
 
 ## Repository layout

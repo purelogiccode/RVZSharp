@@ -22,7 +22,7 @@
 | 16 — Security & release 1.2.0 | hostile-input bounds across WIA/TGC/GCZ/NFS/FST, stream/table overflow checks, unsigned TGC extraction sizes, Dolphin-compatible CLI convert defaults, warning-to-bug-report pipeline, CodeQL/dependency-review/cross-platform CI, DocFX API under `/api/`, six framework-dependent 1.2.0 bundles and NuGet package | ✅ done (1.2.0) |
 | 17 — Distribution & bug fixes | multi-target `net8.0`–`net11.0`, separate `RVZSharp.Cli` .NET tool package, WinGet manifests/submission, literal quoted path arguments | ✅ done (1.3.0) |
 | 18 — Memory & packaging patch | streamed writer batches (32-bit OOM), in-place Wii sector decryption, no `ILLink.Tasks` package dependency, dependency refresh | ✅ done (1.3.1) |
-| 19 — Distribution policy | macOS bundles are Apple Silicon only (`.dmg`); GitHub Releases no longer attach `.nupkg` files (packages live on nuget.org) | ✅ done |
+| 19 — Distribution policy | macOS bundles are Apple Silicon only (`.dmg`); GitHub Releases no longer attach `.nupkg` files (packages live on nuget.org); macOS CI/release pinned to `macos-15` arm64 | ✅ done (1.4.0) |
 
 ## Supported
 

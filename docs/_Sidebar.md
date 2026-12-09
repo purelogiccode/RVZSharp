@@ -27,6 +27,7 @@
 - [Security](security)
 
 - [What's new](whats-new)
+- [Release notes 1.4.0](release-notes-1.4.0)
 - [Release notes 1.3.1](release-notes-1.3.1)
 - [Release notes 1.3.0](release-notes-1.3.0)
 - [Release notes 1.2.0](release-notes-1.2.0)

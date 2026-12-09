@@ -1,12 +1,30 @@
 # What's new in RVZSharp
 
 Release highlights, newest first. The full announcements are in
+[`docs/release-notes-1.4.0.md`](docs/release-notes-1.4.0.md),
 [`docs/release-notes-1.3.1.md`](docs/release-notes-1.3.1.md),
 [`docs/release-notes-1.3.0.md`](docs/release-notes-1.3.0.md),
 [`docs/release-notes-1.2.0.md`](docs/release-notes-1.2.0.md),
 [`docs/release-notes-1.1.1.md`](docs/release-notes-1.1.1.md),
 [`docs/release-notes-1.1.0.md`](docs/release-notes-1.1.0.md) and
 [`docs/release-notes-1.0.0.md`](docs/release-notes-1.0.0.md).
+
+## 1.4.0 (2026-12-09)
+
+A distribution release. The public API stays compatible with 1.0.0.
+
+- **macOS Apple Silicon only** - macOS releases now ship solely as
+  `rvzsharp_v<version>_osx-arm64.dmg`; the Intel macOS bundle is discontinued. Intel Macs
+  can use the `RVZSharp.Cli` .NET tool package.
+- **NuGet only on nuget.org** - GitHub Releases no longer attach `.nupkg` files; they
+  contain the CLI archives, `SHA256SUMS.txt` and the WinGet manifest bundle. The redundant
+  `.nupkg` assets were also removed from the 1.3.1 GitHub Release.
+- **Stable Apple Silicon CI** - macOS CI and release jobs are pinned to `macos-15`
+  (arm64), avoiding the macOS 26 `macos-latest` runner-capacity cancellations.
+- **Includes the 1.3.1 fixes** - streamed writer batches (32-bit OOM fix), in-place Wii
+  sector decryption, and no `ILLink.Tasks` NuGet dependency.
+- **Tests** - **614 library tests** and **106 CLI tests** per framework, plus the slow and
+  Dolphin differential suites.
 
 ## 1.3.1 (2026-12-09)
 

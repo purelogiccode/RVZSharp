@@ -101,7 +101,8 @@ jobs:
             exe: RVZSharp
             archive: tar.gz
           - rid: osx-arm64
-            os: macos-latest
+            # Apple Silicon only (macos-15 is the arm64 image).
+            os: macos-15
             exe: RVZSharp
             archive: dmg
     runs-on: ${{ matrix.os }}
